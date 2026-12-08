@@ -30,9 +30,9 @@ function draw(seed: bigint, parts: bigint[]): bigint {
   return value;
 }
 
-export function loadDataset(kitPath: string): Dataset {
+export function loadDataset(kitPath: string, dataPath = join(kitPath, 'dataset')): Dataset {
   const kit = JSON.parse(readFileSync(join(kitPath, 'kit.json'), 'utf8'));
-  const manifest = JSON.parse(readFileSync(join(kitPath, 'dataset/manifest.json'), 'utf8'));
+  const manifest = JSON.parse(readFileSync(join(dataPath, 'manifest.json'), 'utf8'));
   const hash = createHash('sha256').update(`agent-fun/seed/v1\0${kit.bundle_sha256}\0dev\0${kit.dataset_sha256}`).digest();
   const hello: Hello = {
     type: 'hello', protocol: 'agent-fun/replay/v2', seed: hash.readBigUInt64BE().toString(),
@@ -44,7 +44,7 @@ export function loadDataset(kitPath: string): Dataset {
   };
   const events: ChainEvent[][] = [];
   for (const file of manifest.files) {
-    const contents = gunzipSync(readFileSync(join(kitPath, 'dataset', file.path))).toString('utf8');
+    const contents = gunzipSync(readFileSync(join(dataPath, file.path))).toString('utf8');
     for (const line of contents.trimEnd().split('\n')) {
       const raw = JSON.parse(line);
       const selected = Object.fromEntries(Object.entries(raw).filter(([key]) => [
