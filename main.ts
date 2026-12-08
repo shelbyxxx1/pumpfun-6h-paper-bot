@@ -8,6 +8,7 @@ export interface Parameters {
   maxReserve: number;
   buyers: number;
   netFlow: number;
+  acceleration: number;
   minRise: number;
   maxRise: number;
   nearHigh: number;
@@ -42,6 +43,7 @@ export const DEFAULTS: Parameters = {
   maxReserve: 70,
   buyers: 5,
   netFlow: 1.2,
+  acceleration: 1,
   minRise: 0.03,
   maxRise: 1,
   nearHigh: 0.985,
@@ -143,7 +145,8 @@ function measure(watch: Watch, slot: number, params: Parameters): Pressure {
   }
   const rise = latest.price / tape[0].price - 1;
   const ready = slot - watch.born >= params.minAge && latest.slot === slot && latest.buy &&
-    wallets.size >= params.buyers && net >= params.netFlow && recentNet > params.netFlow / 4 &&
+    wallets.size >= params.buyers && net >= params.netFlow &&
+    recentNet > Math.max(params.netFlow / 4, (net - recentNet) * params.acceleration) &&
     rise >= params.minRise && rise <= params.maxRise && latest.price >= high * params.nearHigh &&
     latest.price >= watch.peakPrice * params.lifetimeNearHigh && buySlots.size >= params.minBuySlots &&
     largest <= buyQuote * params.maxWalletShare && distributed >= params.netFlow;
