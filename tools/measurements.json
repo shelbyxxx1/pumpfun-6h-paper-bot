@@ -1,0 +1,108 @@
+{
+  "competition": "u-bryanphan-pump-fun-6h-paper-bot-sprint-free-ac241ad8",
+  "entry_title": "Breadth Relay Scalper",
+  "verdict": "robustness_blocker_not_prize_ready",
+  "init_anchor": "makefun anchor 4a0b165226b2acc5ae40135796caef5a4cc34981 round 34637533",
+  "verified_code_commit": "ed21a18a96dfe62e98e1171ed4ba5b1fef014439",
+  "runtime": {
+    "driver": "process",
+    "local_node": "v24.22.1",
+    "grader_entry_node": "22.23.4",
+    "grader_server_node": "v26.13.1",
+    "minimum_supported_node": "22.18.0",
+    "strip_only_syntax_verified": true,
+    "sdk_byte_identical": true,
+    "transcripts_supplied_to_local_grade": false
+  },
+  "development": {
+    "net_pnl_sol": "0.057462198",
+    "fills": 104,
+    "distinct_mints": 41,
+    "round_trips": 52,
+    "qualifying_mints": 41,
+    "max_drawdown": "0.009166150",
+    "rejected": 2,
+    "failed_transactions": 2,
+    "curve_fees_sol": "0.101210593",
+    "transaction_fees_sol": "0.011130000",
+    "net_pnl_at_double_fees_sol": "-0.054477204",
+    "bootstrap_90_low_sol": "-0.137662255",
+    "bootstrap_90_high_sol": "0.269497867",
+    "guardrails_met": true,
+    "two_action_logs_identical": true,
+    "l1_regrade_identical": true,
+    "action_log_sha256": "321a91b842c71002fec38291ed6e70dec0512319357dfd430f1731647f7f6d61",
+    "process_result_sha256": "10b8cef5276b2f4df4eead6c70123ddf64c2aedc9bcce898a067c4c97ace24da"
+  },
+  "concentration": {
+    "top_three_share_of_positive_gains": 0.6561437884153202,
+    "top_three_gains_sol": "0.157123158",
+    "positive_gains_sol": "0.239464521",
+    "net_without_top_three_sol": "-0.099660960"
+  },
+  "official_stress": {
+    "copies": 20,
+    "median_sol": "-0.165008306",
+    "p10_sol": "-0.246882831",
+    "p90_sol": "-0.043078713",
+    "copies_losing_money": 19,
+    "execution_failures": 0,
+    "copies_below_dev_score": 19,
+    "acceptance_criterion_met": false,
+    "copy_net_pnl_sol_in_index_order": [
+      "-0.098565966",
+      "0.081305646",
+      "-0.031176508",
+      "-0.247816378",
+      "-0.110004523",
+      "-0.043078713",
+      "-0.099352644",
+      "-0.242872359",
+      "-0.165008306",
+      "-0.238403687",
+      "-0.102854266",
+      "-0.120590044",
+      "-0.191118034",
+      "-0.246882831",
+      "-0.237669518",
+      "-0.068515373",
+      "-0.223570780",
+      "-0.154163272",
+      "-0.240617583",
+      "-0.221872447"
+    ],
+    "warnings": [
+      "the dev score is above 90% of the rebuilt copies of the dev window",
+      "half or more of the rebuilt copies lost money"
+    ]
+  },
+  "baselines": {
+    "equal_weight_net_pnl_sol": "-0.019283154",
+    "hold_cash_net_pnl_sol": "0.000000000",
+    "reference_pilot_momentum_net_pnl_sol": "-9.609821086"
+  },
+  "initial_implementation": {
+    "net_pnl_sol": "-1.335206007",
+    "fills": 338,
+    "distinct_mints": 97,
+    "max_drawdown": "0.143767226"
+  },
+  "research_six_hour_slices": [
+    { "slice": 1, "net_pnl_sol": "-0.056890363", "qualifying_mints": 26 },
+    { "slice": 2, "net_pnl_sol": "0.088287851", "qualifying_mints": 29 },
+    { "slice": 3, "net_pnl_sol": "0.019908409", "qualifying_mints": 27 },
+    { "slice": 4, "net_pnl_sol": "-0.020097684", "qualifying_mints": 28 }
+  ],
+  "rejected_research_variants": [
+    { "family": "delayed-relay", "stress_copies": 12, "copies_losing_money": 10, "median_sol": "-0.0813783425" },
+    { "family": "sparse-mature", "stress_copies": 12, "copies_losing_money": 10, "median_sol": "-0.0193612345" }
+  ],
+  "method_notes": [
+    "Direct full grade-local grids were followed by an original fast replay, which exactly reproduced two official development grades.",
+    "Six-hour slices and rejected-family figures are research replays, not additional official grades or independent market samples.",
+    "The retained candidate is an interior positive development setting, not a robustly profitable strategy.",
+    "Documentation and this measurements file may be committed after verified_code_commit; main.ts and the vendored SDK are unchanged.",
+    "Local process-driver result hashes differ from the server because the runtime and image provenance differ.",
+    "No push, transcript bundling, submission check, or submission was performed."
+  ]
+}

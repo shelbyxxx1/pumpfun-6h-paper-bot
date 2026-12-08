@@ -53,7 +53,9 @@ The retained candidate completes 52 round trips, including qualifying trips of a
 
 Four independent six-hour slices of the development tape, resetting capital and admitting only coins created within each slice, produce approximate net PnLs of -0.056890363, +0.088287851, +0.019908409, and -0.020097684 SOL in the research replay. All clear 20 qualifying coins (26, 29, 27, and 28 respectively), but only two are profitable. These are checks on the same sample, not additional independent market evidence.
 
-The official 20-copy stress outcome is recorded in `tools/measurements.json` after completion. The practical blocker is profitability across rebuilt copies, not protocol compliance or guardrail coverage. Do not treat the positive development score as evidence of a winning entry.
+The official `grade-local --stress` run completes all 20 copies with **median -0.165008306 SOL, p10 -0.246882831 SOL, and p90 -0.043078713 SOL**. **19 of 20 copies lose money; none fail execution.** The development score exceeds 19 copies. Both official overfitting warnings fire. Exact measurements are recorded in `tools/measurements.json`.
+
+Additional delayed-confirmation and sparse-mature variants also lose in 10 of 12 rebuilt copies each; lower exposure reduces losses but does not establish an edge. The practical blocker is profitability across rebuilt copies, not protocol compliance or guardrail coverage. **The requested positive stress median and fewer-than-half-losing criterion is not met.** Do not treat the positive development score as evidence of a winning entry.
 
 ---
 
