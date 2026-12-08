@@ -106,6 +106,8 @@ export function replay(dataset: Dataset, params: Partial<Parameters> = {}) {
   const positions = new Map<string, Owned>();
   const ledger = new Map<string, bigint>();
   const trips: { mint: string; opened: number; closed: number; bought: number; pnl: number }[] = [];
+  const decisions: { mint: string; opened: number; age: number; reserve: number; price: number; size: number }[] = [];
+  const births = new Map<string, number>();
   const waiting: Waiting[] = [];
   const spent = new Map<string, bigint>();
   const rejects: Record<string, number> = {};
@@ -243,6 +245,7 @@ export function replay(dataset: Dataset, params: Partial<Parameters> = {}) {
         markets.get(event.mint)!.complete = true;
         completed.push(event.mint);
       } else {
+        if (event.event === 'CreateEvent') births.set(event.mint, slot);
         let market = markets.get(event.mint);
         if (market === undefined) {
           market = { recorded: { quote: 0n, tokens: 0n, realQuote: 0n, realTokens: 0n }, quoteImpact: 0n, tokenImpact: 0n, slot, complete: false, last: null };
@@ -277,7 +280,13 @@ export function replay(dataset: Dataset, params: Partial<Parameters> = {}) {
     state.applyBatch(batch);
     const orders = state.toOrders(bot.onBatch(state, batch));
     state.recordOrders(orders);
-    for (const [index, order] of orders.entries()) waiting.push({ order, seq, index, decided: slot, due: slot + 2, snapshot: shifted(markets.get(order.mint)!) });
+    for (const [index, order] of orders.entries()) {
+      const snapshot = shifted(markets.get(order.mint)!);
+      waiting.push({ order, seq, index, decided: slot, due: slot + 2, snapshot });
+      if (order.side === 'buy' && !positions.has(order.mint)) decisions.push({ mint: order.mint, opened: slot + 2,
+        age: slot - births.get(order.mint)!, reserve: Number(snapshot.realQuote) / 1e9,
+        price: Number(snapshot.quote) / Number(snapshot.tokens), size: Number(order.quote_lamports) / 1e9 });
+    }
     seq += 1;
   }
   for (const item of waiting) resolveOrder(item);
@@ -287,7 +296,7 @@ export function replay(dataset: Dataset, params: Partial<Parameters> = {}) {
   const best = perCoin.slice(0, 3).reduce((sum, coin) => sum + Math.max(0, coin.pnl), 0);
   return { netSol: Number(cash - initial) / 1e9, fills, coins: ledger.size,
     qualifying: new Set(trips.filter(trip => trip.bought >= 0.01).map(trip => trip.mint)).size,
-    drawdown, failures, rejects, topThreeShare: gains ? best / gains : null, withoutTopThree: Number(cash - initial) / 1e9 - best, trips, perCoin };
+    drawdown, failures, rejects, topThreeShare: gains ? best / gains : null, withoutTopThree: Number(cash - initial) / 1e9 - best, trips, perCoin, decisions };
 }
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -296,7 +305,7 @@ if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.a
   const dataset = loadDataset(kitPath);
   for (const changes of JSON.parse(variants)) {
     const result = replay(dataset, changes);
-    const { trips, perCoin, ...summary } = result;
+    const { trips, perCoin, decisions, ...summary } = result;
     console.log(JSON.stringify({ changes, ...summary, ...(process.argv.includes('--trips') ? { trips, perCoin } : {}) }));
   }
 }
