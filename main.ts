@@ -14,6 +14,7 @@ export interface Parameters {
   nearHigh: number;
   lifetimeNearHigh: number;
   minBuySlots: number;
+  buyFraction: number;
   walletClip: number;
   maxWalletShare: number;
   confirmSlots: number;
@@ -49,6 +50,7 @@ export const DEFAULTS: Parameters = {
   nearHigh: 0.985,
   lifetimeNearHigh: 0.90,
   minBuySlots: 3,
+  buyFraction: 0.70,
   walletClip: 1,
   maxWalletShare: 0.75,
   confirmSlots: 3,
@@ -124,10 +126,12 @@ function measure(watch: Watch, slot: number, params: Parameters): Pressure {
   let net = 0;
   let recentNet = 0;
   let buyQuote = 0;
+  let totalQuote = 0;
   let high = 0;
   for (const print of tape) {
     if (print.slot < slot - params.window) continue;
     const signed = print.buy ? print.quote : -print.quote;
+    totalQuote += print.quote;
     net += signed;
     if (print.slot >= slot - params.window / 3) recentNet += signed;
     if (print.buy) {
@@ -149,6 +153,7 @@ function measure(watch: Watch, slot: number, params: Parameters): Pressure {
     recentNet > Math.max(params.netFlow / 4, (net - recentNet) * params.acceleration) &&
     rise >= params.minRise && rise <= params.maxRise && latest.price >= high * params.nearHigh &&
     latest.price >= watch.peakPrice * params.lifetimeNearHigh && buySlots.size >= params.minBuySlots &&
+    buyQuote >= totalQuote * params.buyFraction &&
     largest <= buyQuote * params.maxWalletShare && distributed >= params.netFlow;
   return {
     price: latest.price,
