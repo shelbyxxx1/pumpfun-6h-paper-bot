@@ -1,0 +1,5 @@
+submission: 01a25504-5bbc-7359-b685-3594ae8be217
+competition: u-bryanphan-pump-fun-6h-paper-bot-sprint-free-ac241ad8
+title: Breadth Relay Scalper
+commit: 1aacd61f0a8a33df6371d9dcf2398fff275cfa17
+date: 2026-12-08
