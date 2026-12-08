@@ -27,7 +27,11 @@ for (const [index, changes] of JSON.parse(variantsJson).entries()) {
   const report = JSON.parse(result.stdout);
   writeFileSync(join(directory, 'report.json'), JSON.stringify(report, null, 2));
   rows.push({ index, changes, directory, report });
-  console.log(JSON.stringify({ index, changes, report }));
+  const metrics = report.result.performance.metrics;
+  console.log(JSON.stringify({ index, changes, directory,
+    netSol: Number(metrics.net_pnl_lamports) / 1e9, fills: metrics.fills,
+    coins: metrics.distinct_mints, drawdown: metrics.max_drawdown,
+    compliant: metrics.constraints.compliant, concentration: report.concentration }));
 }
 writeFileSync(join(workspace, 'results.json'), JSON.stringify(rows, null, 2));
 console.error(`Full sweep reports: ${workspace}`);
