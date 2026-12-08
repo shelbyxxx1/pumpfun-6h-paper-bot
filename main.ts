@@ -11,6 +11,8 @@ export interface Parameters {
   minRise: number;
   maxRise: number;
   nearHigh: number;
+  lifetimeNearHigh: number;
+  minBuySlots: number;
   walletClip: number;
   maxWalletShare: number;
   confirmSlots: number;
@@ -43,6 +45,8 @@ export const DEFAULTS: Parameters = {
   minRise: 0.045,
   maxRise: 0.65,
   nearHigh: 0.985,
+  lifetimeNearHigh: 0.90,
+  minBuySlots: 3,
   walletClip: 0.65,
   maxWalletShare: 0.65,
   confirmSlots: 3,
@@ -83,6 +87,7 @@ interface Watch {
   attempts: number;
   protocolFee: bigint;
   creatorFee: bigint;
+  peakPrice: number;
 }
 
 interface Trade {
@@ -113,6 +118,7 @@ function measure(watch: Watch, slot: number, params: Parameters): Pressure {
   const latest = tape[tape.length - 1];
   if (latest === undefined) return { price: 0, net: 0, recentNet: 0, buyers: new Set(), score: 0, ready: false };
   const wallets = new Map<string, number>();
+  const buySlots = new Set<number>();
   let net = 0;
   let recentNet = 0;
   let buyQuote = 0;
@@ -123,6 +129,7 @@ function measure(watch: Watch, slot: number, params: Parameters): Pressure {
     net += signed;
     if (print.slot >= slot - params.window / 3) recentNet += signed;
     if (print.buy) {
+      buySlots.add(print.slot);
       buyQuote += print.quote;
       wallets.set(print.user, (wallets.get(print.user) ?? 0) + print.quote);
     }
@@ -138,6 +145,7 @@ function measure(watch: Watch, slot: number, params: Parameters): Pressure {
   const ready = slot - watch.born >= params.minAge && latest.slot === slot && latest.buy &&
     wallets.size >= params.buyers && net >= params.netFlow && recentNet > params.netFlow / 4 &&
     rise >= params.minRise && rise <= params.maxRise && latest.price >= high * params.nearHigh &&
+    latest.price >= watch.peakPrice * params.lifetimeNearHigh && buySlots.size >= params.minBuySlots &&
     largest <= buyQuote * params.maxWalletShare && distributed >= params.netFlow;
   return {
     price: latest.price,
@@ -190,11 +198,13 @@ export function createBot(overrides: Partial<Parameters> = {}): Bot {
             born: event.slot, tape: [], armed: -1, armPrice: 0, armBuyers: new Set(), cooldown: -1,
             attempts: 0, protocolFee: BigInt(state.hello.fees.protocol_bps_fallback),
             creatorFee: BigInt(state.hello.fees.creator_bps_fallback),
+            peakPrice: 0,
           };
           watches.set(event.mint, watch);
         }
         if (event.event === 'TradeEvent') {
           const tokens = Number(event.virtual_token_reserves);
+          watch.peakPrice = Math.max(watch.peakPrice, Number(event.virtual_quote_reserves) / tokens);
           watch.tape.push({
             slot: event.slot, price: Number(event.virtual_quote_reserves) / tokens,
             quote: Number(event.quote_amount) / SOL, buy: event.is_buy, user: event.user,
